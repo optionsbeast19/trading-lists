@@ -32,10 +32,28 @@
     line-height:1.45;
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
+  .moved-banner{
+    background:var(--green-bg);
+    border-bottom:1px solid var(--green);
+    color:var(--text);
+    text-align:center;
+    padding:13px 16px;
+    font-size:14.5px;
+    line-height:1.5;
+  }
+  .moved-banner a{
+    color:var(--green);
+    font-weight:700;
+    text-decoration:underline;
+    text-underline-offset:2px;
+    overflow-wrap:anywhere;
+  }
+  .moved-banner a:hover{color:var(--text);}
   .wrap{max-width:1020px;margin:0 auto;padding:28px 20px 40px;}
   header.page{margin-bottom:26px;}
   header.page h1{font-size:26px;font-weight:700;letter-spacing:-.01em;margin:0 0 6px;}
   header.page p{margin:0;color:var(--muted);font-size:14px;max-width:62ch;}
+  .refreshed{color:var(--faint);font-size:12.5px;font-family:var(--num);margin-top:10px;}
   section{margin-bottom:34px;}
   .sec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:4px;}
   .sec-head h2{font-size:19px;font-weight:700;margin:0;letter-spacing:-.01em;}
@@ -102,11 +120,13 @@
 </style>
 </head>
 <body>
+
 <div class="wrap">
 
   <header class="page">
     <h1>How the Lists Are Built</h1>
     <p>Six lists, one candidate pool. Every name starts in the same pool and has to earn its place through the same rules — nothing gets in on a tip alone.</p>
+    <p class="refreshed">Refreshed as of Dec 28, 2026, 7:51 AM EST</p>
   </header>
 
   <!-- WHERE CANDIDATES COME FROM -->
