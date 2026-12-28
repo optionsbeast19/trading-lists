@@ -1,1 +1,900 @@
-Trading Lists — coming online shortly
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>Trading Lists</title>
+<style>
+  :root{
+    --bg:#0c0f14;
+    --panel:#12161d;
+    --panel-2:#161b24;
+    --line:#232b38;
+    --line-soft:#1b222d;
+    --text:#e8edf4;
+    --muted:#93a1b3;
+    --faint:#67758a;
+    --green:#3fb96f;
+    --green-bg:rgba(63,185,111,.12);
+    --orange:#e8933a;
+    --orange-bg:rgba(232,147,58,.12);
+    --pos:#4cc38a;
+    --neg:#e5534b;
+    --blue:#4c9aff;
+    --num:"SF Mono",ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    font-size:15px;
+    line-height:1.45;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:1020px;margin:0 auto;padding:28px 20px 40px;}
+  header.page{margin-bottom:26px;}
+  header.page h1{font-size:26px;font-weight:700;letter-spacing:-.01em;margin:0 0 6px;}
+  header.page p{margin:0;color:var(--muted);font-size:14px;max-width:62ch;}
+  header.page p.howlink{margin-top:10px;font-size:13.5px;}
+  header.page p.howlink a{color:var(--green);text-decoration:none;}
+  header.page p.howlink a:hover{text-decoration:underline;}
+  .tabbar{
+    position:sticky;top:0;z-index:20;
+    display:flex;gap:8px;
+    overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;
+    background:var(--bg);
+    padding:10px 0 12px;margin-bottom:20px;
+    border-bottom:1px solid var(--line-soft);
+  }
+  .tabbar::-webkit-scrollbar{display:none;}
+  .tab{
+    flex:0 0 auto;appearance:none;cursor:pointer;
+    font-family:var(--sans);font-size:13.5px;font-weight:600;letter-spacing:.01em;
+    color:var(--muted);background:var(--panel);
+    border:1px solid var(--line);border-radius:8px;
+    padding:9px 14px;white-space:nowrap;
+  }
+  .tab:hover{color:var(--text);border-color:var(--faint);}
+  .tab:focus-visible{outline:2px solid var(--green);outline-offset:2px;}
+  .tab.is-active{color:var(--green);background:var(--green-bg);border-color:var(--green);}
+  [hidden]{display:none !important;}
+  section{margin-bottom:34px;}
+  .sec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:4px;}
+  .sec-head h2{font-size:19px;font-weight:700;margin:0;letter-spacing:-.01em;}
+  .asof{color:var(--faint);font-size:12.5px;font-family:var(--num);}
+  .subtitle{color:var(--muted);font-size:13.5px;margin:0 0 14px;}
+  .note{
+    color:var(--muted);font-size:13px;background:var(--panel);
+    border:1px solid var(--line-soft);border-radius:8px;
+    padding:9px 12px;margin:0 0 14px;
+  }
+  .spx-week{margin-bottom:20px;}
+  .spx-week h2{font-size:15px;font-weight:700;letter-spacing:-.01em;margin:0 0 8px;}
+  table.spx thead th{text-align:center;white-space:normal;line-height:1.3;vertical-align:bottom;}
+  table.spx thead th.rowlabel-h{text-align:left;}
+  table.spx tbody td{text-align:center;vertical-align:middle;padding:10px 12px;}
+  table.spx tbody th.rowlabel{
+    text-align:left;vertical-align:middle;padding:10px 12px;
+    font-weight:600;color:var(--muted);font-size:12.5px;white-space:nowrap;
+    border-bottom:1px solid var(--line-soft);
+  }
+  table.spx tbody tr:last-child th.rowlabel{border-bottom:none;}
+  table.spx tbody td.wtd{background:var(--panel-2);}
+  .spx-close{display:block;font-family:var(--num);font-size:13.5px;color:var(--text);}
+  .spx-chg{display:block;font-family:var(--num);font-size:12.5px;margin-top:2px;}
+  .spx-holiday{color:var(--muted);font-size:13px;}
+  .spx-wtd-val{display:block;font-family:var(--num);font-size:16px;font-weight:700;}
+  .tablebox{background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;}
+  /* Wide tables scroll sideways inside .tablebox; the Ticker column stays
+     pinned at the left edge while scrolling. */
+  td.ticker{position:sticky;left:0;z-index:2;background:var(--panel);}
+  thead th.ticker-h{position:sticky;left:0;z-index:3;}
+  /* Gamma strike values never wrap mid-value. */
+  td.gamma, th.gamma{white-space:nowrap;}
+  /* "My 2 Cents" free-text column: wide, wrapping, never clipped. */
+  td.cents, th.cents{min-width:320px;white-space:normal;text-align:left;}
+  table{width:100%;border-collapse:collapse;font-size:13.5px;}
+  thead th{
+    text-align:right;font-weight:600;color:var(--muted);font-size:11.5px;
+    letter-spacing:.04em;text-transform:uppercase;
+    padding:10px 12px;border-bottom:1px solid var(--line);
+    background:var(--panel-2);white-space:nowrap;
+  }
+  thead th.l, tbody td.l{text-align:left;}
+  tbody td{padding:8px 12px;border-bottom:1px solid var(--line-soft);text-align:right;white-space:nowrap;}
+  tbody tr:last-child td{border-bottom:none;}
+  td.num, th.num{font-family:var(--num);font-size:13px;}
+  td.ticker{font-weight:700;letter-spacing:.02em;}
+  td.ticker a{color:var(--green);text-decoration:none;}
+  td.ticker a:hover{text-decoration:underline;}
+  td.ticker a:focus-visible{outline:2px solid var(--green);outline-offset:2px;}
+  td.rank{color:var(--faint);font-family:var(--num);font-size:12.5px;}
+  td.sector{color:var(--muted);font-family:var(--num);font-size:12.5px;}
+  .pos{color:var(--pos);}
+  .neg{color:var(--neg);}
+  .dash{color:var(--faint);}
+  .tag{
+    display:inline-block;font-size:10.5px;font-weight:600;letter-spacing:.03em;
+    color:var(--green);background:var(--green-bg);border-radius:4px;
+    padding:1px 6px;margin-left:7px;vertical-align:1px;text-transform:uppercase;
+  }
+  .xmention{color:var(--muted);font-weight:400;font-size:12px;letter-spacing:0;margin-left:6px;white-space:nowrap;}
+  tr.group td{
+    text-align:left;font-weight:700;font-size:12px;letter-spacing:.07em;text-transform:uppercase;
+    padding:12px 12px 7px;background:transparent;border-bottom:none;white-space:normal;
+  }
+  tr.group.g-dip td{color:var(--green);}
+  tr.group.g-pull td{color:var(--orange);}
+  tr.group.g-wait td{color:var(--muted);}
+  tr.group td .count{font-weight:500;letter-spacing:0;text-transform:none;color:var(--faint);font-size:12px;margin-left:6px;}
+  .dot{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--green);vertical-align:0;}
+  .dot.red{background:var(--neg);}
+  .dot.blue{background:var(--blue);}
+  .impulse-cell{text-align:center;}
+  table.upcoming{font-size:13px;}
+  table.upcoming thead th{padding:9px 7px;white-space:normal;line-height:1.3;vertical-align:bottom;}
+  table.upcoming tbody td{padding:8px 7px;}
+  table.upcoming td.src, table.upcoming td.secname{white-space:normal;line-height:1.35;}
+  .footnote{color:var(--faint);font-size:12.5px;line-height:1.55;margin:12px 2px 0;}
+  .footnote strong{color:var(--muted);font-weight:600;}
+  footer.page{
+    border-top:1px solid var(--line-soft);padding-top:16px;margin-top:6px;
+    color:var(--faint);font-size:12.5px;
+  }
+  @media (max-width:640px){
+    .wrap{padding:20px 12px 32px;}
+    header.page h1{font-size:22px;}
+    .tab{padding:8px 11px;font-size:12.5px;}
+    .tabbar{margin-bottom:16px;}
+    .sec-head h2{font-size:17px;}
+    td.ticker, thead th.ticker-h{position:static;background:transparent;}
+    tr.group td{padding:11px 4px 6px;}
+    /* Buy Stocks reflows to stacked cards on phones: every field stays visible. */
+    table.buy thead{display:none;}
+    table.buy, table.buy tbody{display:block;}
+    table.buy tr.group{display:block;}
+    table.buy tr.group td{padding:12px 10px 2px;}
+    table.buy tr:not(.group){
+      display:grid;
+      grid-template-columns:auto auto 1fr auto;
+      column-gap:10px;row-gap:2px;
+      align-items:center;
+      padding:9px 10px;
+      border-bottom:1px solid var(--line-soft);
+    }
+    table.buy tr:not(.group):last-child{border-bottom:none;}
+    table.buy td{border-bottom:none;padding:1px 0;text-align:left;white-space:nowrap;}
+    table.buy td:nth-child(1){grid-row:1;grid-column:1;}
+    table.buy td:nth-child(2){grid-row:1;grid-column:2;font-size:15px;}
+    table.buy td:nth-child(3){grid-row:1;grid-column:3;}
+    table.buy td:nth-child(5){grid-row:1;grid-column:4;justify-self:end;}
+    table.buy td:nth-child(4){grid-row:2;grid-column:1/3;}
+    table.buy td:nth-child(6){grid-row:2;grid-column:3;}
+    table.buy td:nth-child(7){grid-row:2;grid-column:4;text-align:right;}
+    table.buy td:nth-child(8){grid-row:3;grid-column:1/3;}
+    table.buy td:nth-child(9){grid-row:3;grid-column:3/5;text-align:right;}
+    table.buy td.dash{display:none;}
+    table.buy td::before{
+      font-family:var(--sans);font-size:9.5px;font-weight:600;color:var(--faint);
+      text-transform:uppercase;letter-spacing:.05em;margin-right:5px;
+    }
+    table.buy td:nth-child(4)::before{content:"% above 30W MA";}
+    table.buy td:nth-child(6)::before{content:"Win";}
+    table.buy td:nth-child(7)::before{content:"Mean +20d";}
+    table.buy td:nth-child(8)::before{content:"Close";}
+    table.buy td:nth-child(9)::before{content:"Buy-stop";}
+    /* Upcoming Earnings reflows to stacked cards on phones: every field stays visible. */
+    table.upcoming thead{display:none;}
+    table.upcoming, table.upcoming tbody{display:block;}
+    table.upcoming tr{
+      display:grid;
+      grid-template-columns:auto auto 1fr auto;
+      column-gap:10px;row-gap:2px;
+      align-items:center;
+      padding:9px 10px;
+      border-bottom:1px solid var(--line-soft);
+    }
+    table.upcoming tr:last-child{border-bottom:none;}
+    table.upcoming td{border-bottom:none;padding:1px 0;text-align:left;white-space:nowrap;}
+    table.upcoming td:nth-child(1){grid-row:1;grid-column:1;font-size:15px;}
+    table.upcoming td:nth-child(2){grid-row:1;grid-column:2/4;}
+    table.upcoming td:nth-child(8){grid-row:1;grid-column:4;justify-self:end;}
+    table.upcoming td:nth-child(3){grid-row:2;grid-column:1/5;white-space:normal;}
+    table.upcoming td:nth-child(4){grid-row:3;grid-column:1/5;white-space:normal;}
+    table.upcoming td:nth-child(5){grid-row:4;grid-column:1/3;}
+    table.upcoming td:nth-child(6){grid-row:4;grid-column:3/5;text-align:right;}
+    table.upcoming td:nth-child(7){grid-row:5;grid-column:1/5;}
+    table.upcoming td:nth-child(9){grid-row:6;grid-column:1/3;}
+    table.upcoming td:nth-child(10){grid-row:6;grid-column:3/5;text-align:right;}
+    table.upcoming td:nth-child(11){grid-row:7;grid-column:1/3;}
+    table.upcoming td:nth-child(12){grid-row:7;grid-column:3/5;text-align:right;}
+    table.upcoming td::before{
+      font-family:var(--sans);font-size:9.5px;font-weight:600;color:var(--faint);
+      text-transform:uppercase;letter-spacing:.05em;margin-right:5px;
+    }
+    table.upcoming td:nth-child(3)::before{content:"Source";}
+    table.upcoming td:nth-child(4)::before{content:"Sector";}
+    table.upcoming td:nth-child(5)::before{content:"Sector % 30W MA";}
+    table.upcoming td:nth-child(6)::before{content:"% from 30W MA";}
+    table.upcoming td:nth-child(7)::before{content:"% from 30D MA";}
+    table.upcoming td:nth-child(8)::before{content:"Close";}
+    table.upcoming td:nth-child(9)::before{content:"Last earnings";}
+    table.upcoming td:nth-child(10)::before{content:"% next day";}
+    table.upcoming td:nth-child(11)::before{content:"% from 30W MA @ last earnings";}
+    table.upcoming td:nth-child(12)::before{content:"% from 30D MA @ last earnings";}
+    /* Bullish Momentum reflows to stacked cards on phones: every field stays visible. */
+    table.bullish thead{display:none;}
+    table.bullish, table.bullish tbody{display:block;}
+    table.bullish tr{
+      display:grid;
+      grid-template-columns:auto auto 1fr auto;
+      column-gap:10px;row-gap:2px;
+      align-items:center;
+      padding:9px 10px;
+      border-bottom:1px solid var(--line-soft);
+    }
+    table.bullish tr:last-child{border-bottom:none;}
+    table.bullish td{border-bottom:none;padding:1px 0;text-align:left;white-space:nowrap;}
+    table.bullish td:nth-child(1){grid-row:1;grid-column:1;}
+    table.bullish td:nth-child(2){grid-row:1;grid-column:2/4;font-size:15px;}
+    table.bullish td:nth-child(7){grid-row:1;grid-column:4;justify-self:end;text-align:center;}
+    table.bullish td:nth-child(3){grid-row:2;grid-column:1/3;}
+    table.bullish td:nth-child(4){grid-row:2;grid-column:3/5;text-align:right;}
+    table.bullish td:nth-child(5){grid-row:3;grid-column:1/3;}
+    table.bullish td:nth-child(6){grid-row:3;grid-column:3/5;text-align:right;}
+    table.bullish td:nth-child(8){grid-row:4;grid-column:1/3;}
+    table.bullish td:nth-child(9){grid-row:4;grid-column:3/5;text-align:right;}
+    table.bullish td:nth-child(10){grid-row:5;grid-column:1/3;}
+    table.bullish td:nth-child(11){grid-row:5;grid-column:3/5;text-align:right;}
+    table.bullish td:nth-child(12){grid-row:6;grid-column:1/3;}
+    table.bullish td:nth-child(13){grid-row:7;grid-column:1/5;white-space:normal;text-align:left;}
+    table.bullish tr td[colspan]{grid-column:1/5;white-space:normal;}
+    table.bullish td::before{
+      font-family:var(--sans);font-size:9.5px;font-weight:600;color:var(--faint);
+      text-transform:uppercase;letter-spacing:.05em;margin-right:5px;
+    }
+    table.bullish td:nth-child(3)::before{content:"Close";}
+    table.bullish td:nth-child(4)::before{content:"Wk to date";}
+    table.bullish td:nth-child(5)::before{content:"Prev week";}
+    table.bullish td:nth-child(6)::before{content:"Week before";}
+    table.bullish td:nth-child(8)::before{content:"Win";}
+    table.bullish td:nth-child(9)::before{content:"Mean +5d";}
+    table.bullish td:nth-child(10)::before{content:"Mean +5d (ATR)";}
+    table.bullish td:nth-child(11)::before{content:"Gamma strike";}
+    table.bullish td:nth-child(12)::before{content:"n";}
+    table.bullish td:nth-child(13)::before{content:"My 2 Cents";}
+    /* Weekly Momentum reflows to stacked cards on phones: every field stays visible. */
+    table.momentum thead{display:none;}
+    table.momentum, table.momentum tbody{display:block;}
+    table.momentum tr{
+      display:grid;
+      grid-template-columns:auto auto 1fr auto;
+      column-gap:10px;row-gap:2px;
+      align-items:center;
+      padding:9px 10px;
+      border-bottom:1px solid var(--line-soft);
+    }
+    table.momentum tr:last-child{border-bottom:none;}
+    table.momentum td{border-bottom:none;padding:1px 0;text-align:left;white-space:nowrap;}
+    table.momentum td:nth-child(1){grid-row:1;grid-column:1/3;font-size:15px;}
+    table.momentum td:nth-child(2){grid-row:1;grid-column:4;justify-self:end;text-align:center;}
+    table.momentum td:nth-child(3){grid-row:2;grid-column:1/3;}
+    table.momentum td:nth-child(4){grid-row:2;grid-column:3/5;text-align:right;}
+    table.momentum td:nth-child(5){grid-row:3;grid-column:1/3;}
+    table.momentum td:nth-child(6){grid-row:3;grid-column:3/5;text-align:right;}
+    table.momentum td:nth-child(7){grid-row:4;grid-column:1/3;}
+    table.momentum td:nth-child(8){grid-row:4;grid-column:3/5;text-align:right;}
+    table.momentum td:nth-child(9){grid-row:5;grid-column:1/5;white-space:normal;text-align:left;}
+    table.momentum td::before{
+      font-family:var(--sans);font-size:9.5px;font-weight:600;color:var(--faint);
+      text-transform:uppercase;letter-spacing:.05em;margin-right:5px;
+    }
+    table.momentum td:nth-child(3)::before{content:"Close";}
+    table.momentum td:nth-child(4)::before{content:"Source";}
+    table.momentum td:nth-child(5)::before{content:"Wk to date";}
+    table.momentum td:nth-child(6)::before{content:"Prev week";}
+    table.momentum td:nth-child(7)::before{content:"Week before";}
+    table.momentum td:nth-child(8)::before{content:"Gamma strike";}
+    table.momentum td:nth-child(9)::before{content:"My 2 Cents";}
+    /* Earnings reflows to stacked cards on phones: every field stays visible. */
+    table.earn thead{display:none;}
+    table.earn, table.earn tbody{display:block;}
+    table.earn tr{
+      display:grid;
+      grid-template-columns:auto auto 1fr auto;
+      column-gap:10px;row-gap:2px;
+      align-items:center;
+      padding:9px 10px;
+      border-bottom:1px solid var(--line-soft);
+    }
+    table.earn tr:last-child{border-bottom:none;}
+    table.earn td{border-bottom:none;padding:1px 0;text-align:left;white-space:nowrap;}
+    table.earn td:nth-child(1){grid-row:1;grid-column:1;font-size:15px;}
+    table.earn td:nth-child(2){grid-row:1;grid-column:2/5;}
+    table.earn td:nth-child(3){grid-row:2;grid-column:1/3;}
+    table.earn td:nth-child(4){grid-row:2;grid-column:3/5;text-align:right;}
+    table.earn td:nth-child(5){grid-row:3;grid-column:1/3;}
+    table.earn tr td[colspan]{grid-column:1/5;white-space:normal;}
+    table.earn td::before{
+      font-family:var(--sans);font-size:9.5px;font-weight:600;color:var(--faint);
+      text-transform:uppercase;letter-spacing:.05em;margin-right:5px;
+    }
+    table.earn td:nth-child(3)::before{content:"Gap %";}
+    table.earn td:nth-child(4)::before{content:"Gap open";}
+    table.earn td:nth-child(5)::before{content:"Prior close";}
+    /* SPX week table stays a compact table on phones: no sideways scroll.
+       Fixed layout pins the seven columns to the viewport width; the row
+       labels wrap instead of forcing the table wider than the screen. */
+    .spx-week h2{font-size:14px;}
+    table.spx{table-layout:fixed;}
+    table.spx thead th:first-child{width:15%;}
+    table.spx thead th:last-child{width:16%;}
+    table.spx thead th{padding:8px 1px;font-size:9.5px;}
+    table.spx tbody td{padding:8px 1px;white-space:normal;}
+    table.spx tbody th.rowlabel{padding:8px 2px;font-size:9.5px;white-space:normal;line-height:1.25;}
+    .spx-close{font-size:9.5px;}
+    .spx-chg{font-size:9.5px;}
+    .spx-holiday{font-size:11px;}
+    .spx-wtd-val{font-size:12.5px;}
+    .tag{margin-left:4px;padding:1px 4px;}
+  }
+  /* Narrower phones: shrink the SPX week numbers a step further so all
+     seven columns still fit with no clipping. */
+  @media (max-width:400px){
+    table.spx thead th{font-size:9px;}
+    table.spx tbody th.rowlabel{font-size:9px;}
+    .spx-close{font-size:9px;}
+    .spx-chg{font-size:9px;}
+    .spx-holiday{font-size:10px;}
+    .spx-wtd-val{font-size:11.5px;}
+  }
+  @media (max-width:340px){
+    table.spx thead th{font-size:8.5px;}
+    table.spx tbody th.rowlabel{font-size:8px;}
+    .spx-close{font-size:8px;}
+    .spx-chg{font-size:8px;}
+    .spx-holiday{font-size:9px;}
+    .spx-wtd-val{font-size:10.5px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>Trading Lists</h1>
+    <p>The six published lists — 0-Buy Stocks, 1-Weekly Momentum, 2-Bullish Momentum, 4-Bearish Momentum, 2-Earnings and 3-Upcoming Earnings — as a read-only snapshot. Refreshed by re-publishing after each day&rsquo;s runs.</p>
+    <p class="howlink"><a href="how.html">How these lists are built &rarr;</a></p>
+  </header>
+
+  <div class="spx-week" aria-label="SPX this week">
+    <h2>SPX &mdash; this week</h2>
+    <div class="tablebox">
+      <table class="spx">
+        <thead>
+          <tr>
+            <th class="rowlabel-h"></th>
+            <th>Mon Dec 28</th>
+            <th>Tue Dec 29</th>
+            <th>Wed Dec 30</th>
+            <th>Thu Dec 31</th>
+            <th>Fri Jan 1</th>
+            <th>Week to date</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th class="rowlabel" scope="row">SPX</th>
+            <td><span class="dash">&mdash;</span></td>
+            <td><span class="dash">&mdash;</span></td>
+            <td><span class="dash">&mdash;</span></td>
+            <td><span class="dash">&mdash;</span></td>
+            <td><span class="spx-holiday">Holiday</span></td>
+            <td class="wtd"><span class="dash">&mdash;</span></td>
+          </tr>
+          <tr>
+            <th class="rowlabel" scope="row">Advancing</th>
+            <td><span class="dash">&mdash;</span></td>
+            <td><span class="dash">&mdash;</span></td>
+            <td><span class="dash">&mdash;</span></td>
+            <td><span class="dash">&mdash;</span></td>
+            <td><span class="spx-holiday">Holiday</span></td>
+            <td class="wtd"><span class="dash">&mdash;</span></td>
+          </tr>
+          <tr>
+            <th class="rowlabel" scope="row">% above 50-day EMA</th>
+            <td><span class="dash">&mdash;</span></td>
+            <td><span class="dash">&mdash;</span></td>
+            <td><span class="dash">&mdash;</span></td>
+            <td><span class="dash">&mdash;</span></td>
+            <td><span class="spx-holiday">Holiday</span></td>
+            <td class="wtd"><span class="dash">&mdash;</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footnote">Breadth computed over 95 individual stocks &mdash; live All Stocks watchlist plus RS top 30, deduplicated, index/ETF symbols excluded.</p>
+  </div>
+
+  <nav class="tabbar" role="tablist" aria-label="Trading lists">
+    <button type="button" class="tab is-active" role="tab" id="tab-buy" aria-controls="panel-buy" aria-selected="true">0-Buy Stocks</button>
+    <button type="button" class="tab" role="tab" id="tab-momentum" aria-controls="panel-momentum" aria-selected="false" tabindex="-1">1-Weekly Momentum</button>
+    <button type="button" class="tab" role="tab" id="tab-bullish" aria-controls="panel-bullish" aria-selected="false" tabindex="-1">2-Bullish Momentum</button>
+    <button type="button" class="tab" role="tab" id="tab-bearish" aria-controls="panel-bearish" aria-selected="false" tabindex="-1">4-Bearish Momentum</button>
+    <button type="button" class="tab" role="tab" id="tab-earnings" aria-controls="panel-earnings" aria-selected="false" tabindex="-1">2-Earnings</button>
+    <button type="button" class="tab" role="tab" id="tab-upcoming" aria-controls="panel-upcoming" aria-selected="false" tabindex="-1">3-Upcoming Earnings</button>
+  </nav>
+
+  <!-- SECTION 1 -->
+  <section class="tabpanel" id="panel-buy" role="tabpanel" aria-labelledby="s1">
+    <div class="sec-head">
+      <h2 id="s1">0-Buy Stocks</h2>
+      <span class="asof">As of Dec 24, 2026 close</span>
+    </div>
+    <p class="subtitle">Top 20 by probability + Dip-ended overflow, Variant A sector-tide filtered &middot; 23 names</p>
+
+    <div class="tablebox">
+      <table class="buy">
+        <colgroup>
+          <col class="c-rank"><col class="c-tick"><col class="c-sec"><col class="c-pct">
+          <col class="c-imp"><col class="c-win"><col class="c-mean"><col class="c-close"><col class="c-stop">
+        </colgroup>
+        <thead>
+          <tr>
+            <th class="l">Rank</th>
+            <th class="l ticker-h">Ticker</th>
+            <th class="l sector-h">Sector</th>
+            <th>% above 30W MA</th>
+            <th>Impulse</th>
+            <th>Win %</th>
+            <th>Mean +20d</th>
+            <th>Close</th>
+            <th>Buy-stop</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="group g-dip"><td colspan="9">Dip ended<span class="count">3 names</span></td></tr>
+          <tr>
+            <td class="rank l">#31</td>
+            <td class="ticker l"><a href="https://www.tradingview.com/chart/?symbol=SNOW" target="_blank" rel="noopener">SNOW</a><span class="tag">(overflow)</span></td>
+            <td class="sector l">XLK</td>
+            <td class="num pos">+1.1%</td>
+            <td class="impulse-cell"><span class="dot" role="img" aria-label="Green impulse"></span></td>
+            <td class="num">60%</td>
+            <td class="num pos">+1.38%</td>
+            <td class="num">$298.45</td>
+            <td class="num">$298.87</td>
+          </tr>
+          <tr>
+            <td class="rank l">#38</td>
+            <td class="ticker l"><a href="https://www.tradingview.com/chart/?symbol=U" target="_blank" rel="noopener">U</a><span class="tag">(overflow)</span></td>
+            <td class="sector l">XLK</td>
+            <td class="num pos">+31.0%</td>
+            <td class="impulse-cell"><span class="dot" role="img" aria-label="Green impulse"></span></td>
+            <td class="num">44%</td>
+            <td class="num pos">+0.90%</td>
+            <td class="num">$53.49</td>
+            <td class="num">$53.65</td>
+          </tr>
+          <tr>
+            <td class="rank l">#58</td>
+            <td class="ticker l"><a href="https://www.tradingview.com/chart/?symbol=NAVN" target="_blank" rel="noopener">NAVN</a><span class="tag">(overflow)</span></td>
+            <td class="sector l">XLK</td>
+            <td class="num pos">+26.7%</td>
+            <td class="impulse-cell"><span class="dot" role="img" aria-label="Green impulse"></span></td>
+            <td class="dash">&mdash;</td>
+            <td class="dash">&mdash;</td>
+            <td class="num">$32.70</td>
+            <td class="num">$32.93</td>
+          </tr>
+
+          <tr class="group g-pull"><td colspan="9">Pullback live<span class="count">2 names &middot; watch only</span></td></tr>
+          <tr>
+            <td class="rank l">#4</td>
+            <td class="ticker l"><a href="https://www.tradingview.com/chart/?symbol=CVNA" target="_blank" rel="noopener">CVNA</a></td>
+            <td class="sector l">XLY</td>
+            <td class="num pos">+17.9%</td>
+            <td class="impulse-cell"><span class="dot" role="img" aria-label="Green impulse"></span></td>
+            <td class="num">55%</td>
+            <td class="num pos">+13.13%</td>
+            <td class="num">$80.65</td>
+            <td class="num">$82.00</td>
+          </tr>
+          <tr>
+            <td class="rank l">#5</td>
+            <td class="ticker l"><a href="https://www.tradingview.com/chart/?symbol=ZETA" target="_blank" rel="noopener">ZETA</a></td>
+            <td class="sector l">XLK</td>
+            <td class="num pos">+29.9%</td>
+            <td class="impulse-cell"><span class="dot" role="img" aria-label="Green impulse"></span></td>
+            <td class="num">75%</td>
+            <td class="num pos">+9.03%</td>
+            <td class="num">$37.25</td>
+            <td class="num">$37.89</td>
+          </tr>
+
+          <tr class="group g-wait"><td colspan="9">Waiting for dip<span class="count">18 names</span></td></tr>
+          <tr>
+            <td class="rank l">#1</td><td class="ticker l"><a href="https://www.tradingview.com/chart/?symbol=NTSK" target="_blank" rel="noopener">NTSK</a></td><td class="sector l">XLK</td>
+            <td class="num pos">+108.7%</td>
+            <td class="impulse-cell"><span class="dot" role="img" aria-label="Green impulse"></span></td>
+            <td class="num">80%</td><td class="num pos">+18.59%</td>
+            <td class="dash">&mdash;</td><td class="dash">&mdash;</td>
+          </tr>
+          <tr>
+            <td class="rank l">#2</td><td class="ticker l"><a href="https://www.tradingview.com/chart/?symbol=APP" target="_blank" rel="noopener">APP</a></td><td class="sector l">XLK</td>
+            <td class="num pos">+32.2%</td>
+            <td class="impulse-cell"><span class="dot" role="img" aria-label="Green impulse"></span></td>
+            <td class="num">66%</td><td class="num pos">+16.59%</td>
+            <td class="dash">&mdash;</td><td class="dash">&mdash;</td>
+          </tr>
+          <tr>
+            <td class="rank l">#6</td><td class="ticker l"><a href="https://www.tradingview.com/chart/?symbol=PLTR" target="_blank" rel="noopener">PLTR</a></td><td class="sector l">XLK</td>
+            <td class="num pos">+26.4%</td>
+            <td class="impulse-cell"><span class="dot" role="img" aria-label="Green impulse"></span></td>
+            <td class="num">62%</td><td class="num pos">+7.69%</td>
+            <td class="dash">&mdash;</td><td class="dash">&mdash;</td>
+          </tr>
+          <tr>
+            <td class="rank l">#8</td><td class="ticker l"><a href="https://www.tradingview.com/chart/?symbol=BB" target="_blank" rel="noopener">BB</a></td><td class="sector l">XLK</td>
+            <td class="num pos">+41.1%</td>
+            <td class="impulse-cell"><span class="dot" role="img" aria-label="Green impulse"></span></td>
+            <td class="num">57%</td><td class="num pos">+6.81%</td>
+            <td class="dash">&mdash;</td><td class="dash">&mdash;</td>
+          </tr>
+          <tr>
+            <td class="rank l">#9</td><td class="ticker l"><a href="https://www.tradingview.com/chart/?symbol=AVGO" target="_blank" rel="noopener">AVGO</a></td><td class="sector l">XLK</td>
+            <td class="num pos">+10.2%</td>
+            <td class="impulse-cell"><span class="dot" role="img" aria-label="Green impulse"></span></td>
+            <td class="num">74%</td><td class="num pos">+5.79%</td>
+            <td class="dash">&mdash;</td><td class="dash">&mdash;</td>
+          </tr>
+          <tr>
+            <td class="rank l">#10</td><td class="ticker l"><a href="https://www.tradingview.com/chart/?symbol=VST" target="_blank" rel="noopener">VST</a></td><td class="sector l">XLU</td>
+            <td class="num pos">+3.5%</td>
+            <td class="impulse-cell"><span class="dot" role="img" aria-label="Green impulse"></span></td>
+            <td class="num">63%</td><td class="num pos">+5.21%</td>
+            <td class="dash">&mdash;</td><td class="dash">&mdash;</td>
+          </tr>
+          <tr>
+            <td class="rank l">#11</td><td class="ticker l"><a href="https://www.tradingview.com/chart/?symbol=ANET" target="_blank" rel="noopener">ANET</a></td><td class="sector l">XLK</td>
+            <td class="num pos">+26.0%</td>
+            <td class="impulse-cell"><span class="dot" role="img" aria-label="Green impulse"></span></td>
+            <td class="num">72%</td><td class="num pos">+4.75%</td>
+            <td class="dash">&mdash;</td><td class="dash">&mdash;</td>
+          </tr>
+          <tr>
+            <td class="rank l">#12</td><td class="ticker l"><a href="https://www.tradingview.com/chart/?symbol=MPC" target="_blank" rel="noopener">MPC</a></td><td class="sector l">XLE</td>
+            <td class="num pos">+2.5%</td>
+            <td class="impulse-cell"><span class="dot blue" role="img" aria-label="Blue impulse"></span></td>
+            <td class="num">68%</td><td class="num pos">+4.28%</td>
+            <td class="dash">&mdash;</td><td class="dash">&mdash;</td>
+          </tr>
+          <tr>
+            <td class="rank l">#13</td><td class="ticker l"><a href="https://www.tradingview.com/chart/?symbol=RBRK" target="_blank" rel="noopener">RBRK</a></td><td class="sector l">XLK</td>
+            <td class="num pos">+42.6%</td>
+            <td class="impulse-cell"><span class="dot" role="img" aria-label="Green impulse"></span></td>
+            <td class="num">50%</td><td class="num pos">+3.79%</td>
+            <td class="dash">&mdash;</td><td class="dash">&mdash;</td>
+          </tr>
+          <tr>
+            <td class="rank l">#14</td><td class="ticker l"><a href="https://www.tradingview.com/chart/?symbol=ZS" target="_blank" rel="noopener">ZS</a></td><td class="sector l">XLK</td>
+            <td class="num pos">+50.4%</td>
+            <td class="impulse-cell"><span class="dot" role="img" aria-label="Green impulse"></span></td>
+            <td class="num">60%</td><td class="num pos">+3.66%</td>
+            <td class="dash">&mdash;</td><td class="dash">&mdash;</td>
+          </tr>
+          <tr>
+            <td class="rank l">#15</td><td class="ticker l"><a href="https://www.tradingview.com/chart/?symbol=S" target="_blank" rel="noopener">S</a></td><td class="sector l">XLK</td>
+            <td class="num pos">+54.5%</td>
+            <td class="impulse-cell"><span class="dot" role="img" aria-label="Green impulse"></span></td>
+            <td class="num">55%</td><td class="num pos">+3.62%</td>
+            <td class="dash">&mdash;</td><td class="dash">&mdash;</td>
+          </tr>
+          <tr>
+            <td class="rank l">#17</td><td class="ticker l"><a href="https://www.tradingview.com/chart/?symbol=MAGS" target="_blank" rel="noopener">MAGS</a></td><td class="sector l">XLK</td>
+            <td class="num pos">+0.7%</td>
+            <td class="impulse-cell"><span class="dot" role="img" aria-label="Green impulse"></span></td>
+            <td class="num">77%</td><td class="num pos">+3.11%</td>
+            <td class="dash">&mdash;</td><td class="dash">&mdash;</td>
+          </tr>
+          <tr>
+            <td class="rank l">#18</td><td class="ticker l"><a href="https://www.tradingview.com/chart/?symbol=CRWD" target="_blank" rel="noopener">CRWD</a></td><td class="sector l">XLK</td>
+            <td class="num pos">+18.4%</td>
+            <td class="impulse-cell"><span class="dot" role="img" aria-label="Green impulse"></span></td>
+            <td class="num">64%</td><td class="num pos">+3.08%</td>
+            <td class="dash">&mdash;</td><td class="dash">&mdash;</td>
+          </tr>
+          <tr>
+            <td class="rank l">#19</td><td class="ticker l"><a href="https://www.tradingview.com/chart/?symbol=FTNT" target="_blank" rel="noopener">FTNT</a></td><td class="sector l">XLK</td>
+            <td class="num pos">+26.7%</td>
+            <td class="impulse-cell"><span class="dot" role="img" aria-label="Green impulse"></span></td>
+            <td class="num">56%</td><td class="num pos">+3.02%</td>
+            <td class="dash">&mdash;</td><td class="dash">&mdash;</td>
+          </tr>
+          <tr>
+            <td class="rank l">#20</td><td class="ticker l"><a href="https://www.tradingview.com/chart/?symbol=VLO" target="_blank" rel="noopener">VLO</a></td><td class="sector l">XLE</td>
+            <td class="num pos">+6.5%</td>
+            <td class="impulse-cell"><span class="dot" role="img" aria-label="Green impulse"></span></td>
+            <td class="num">62%</td><td class="num pos">+2.99%</td>
+            <td class="dash">&mdash;</td><td class="dash">&mdash;</td>
+          </tr>
+          <tr>
+            <td class="rank l">#21</td><td class="ticker l"><a href="https://www.tradingview.com/chart/?symbol=META" target="_blank" rel="noopener">META</a></td><td class="sector l">XLC</td>
+            <td class="num pos">+16.7%</td>
+            <td class="impulse-cell"><span class="dot" role="img" aria-label="Green impulse"></span></td>
+            <td class="num">63%</td><td class="num pos">+2.96%</td>
+            <td class="dash">&mdash;</td><td class="dash">&mdash;</td>
+          </tr>
+          <tr>
+            <td class="rank l">#22</td><td class="ticker l"><a href="https://www.tradingview.com/chart/?symbol=CSCO" target="_blank" rel="noopener">CSCO</a></td><td class="sector l">XLK</td>
+            <td class="num pos">+18.9%</td>
+            <td class="impulse-cell"><span class="dot" role="img" aria-label="Green impulse"></span></td>
+            <td class="num">62%</td><td class="num pos">+2.93%</td>
+            <td class="dash">&mdash;</td><td class="dash">&mdash;</td>
+          </tr>
+          <tr>
+            <td class="rank l">#23</td><td class="ticker l"><a href="https://www.tradingview.com/chart/?symbol=OKTA" target="_blank" rel="noopener">OKTA</a></td><td class="sector l">XLK</td>
+            <td class="num pos">+33.5%</td>
+            <td class="impulse-cell"><span class="dot" role="img" aria-label="Green impulse"></span></td>
+            <td class="num">49%</td><td class="num pos">+2.91%</td>
+            <td class="dash">&mdash;</td><td class="dash">&mdash;</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footnote"><strong>Filtered by sector tide (Variant A):</strong> HNGE (rank 3, XLV), LQDA (rank 7, XLV), GH (rank 16, XLV &mdash; also a filtered Dip-ended overflow name). Rising sectors: XLK, XLF, XLY, XLE, XLI, XLU, XLRE, XLC.</p>
+  </section>
+
+  <!-- SECTION 2 -->
+  <section class="tabpanel" id="panel-momentum" role="tabpanel" aria-labelledby="s2" hidden>
+    <div class="sec-head">
+      <h2 id="s2">1-Weekly Momentum</h2>
+      <span class="asof">Most recent completed screen &middot; Dec 24, 2026 bars &middot; state file unchanged</span>
+    </div>
+    <div class="tablebox">
+      <table class="momentum">
+        <thead>
+          <tr>
+            <th class="l ticker-h">Ticker</th>
+            <th>Impulse</th>
+            <th>Close</th>
+            <th class="l">Source</th>
+            <th>Wk to date %</th>
+            <th>Prev week %</th>
+            <th>Week before %</th>
+            <th class="gamma">Gamma strike</th>
+            <th class="cents l">My 2 Cents</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="ticker l"><a href="https://www.tradingview.com/chart/?symbol=TENB" target="_blank" rel="noopener">TENB</a></td>
+            <td class="impulse-cell"><span class="dot" role="img" aria-label="Green impulse"></span></td>
+            <td class="num">$54.58</td>
+            <td class="l">X mention</td>
+            <td class="num neg">&minus;0.98%</td>
+            <td class="num pos">+8.23%</td>
+            <td class="num neg">&minus;5.85%</td>
+            <td class="gamma dash">n/a</td>
+            <td class="cents l"><span class="dash">&mdash;</span></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footnote">Since Dec 26, 2026 the screen also applies Filter 3, the daily EMA stack &mdash; a name is listed only if its close sits above ALL SIX daily EMAs (10, 20, 30, 50, 100 and 200); if any one of them sits above price, the name is skipped.</p>
+  </section>
+
+  <!-- SECTION 2B -->
+  <section class="tabpanel" id="panel-bullish" role="tabpanel" aria-labelledby="s-bullish" hidden>
+    <div class="sec-head">
+      <h2 id="s-bullish">2-Bullish Momentum</h2>
+      <span class="asof">As of Thu, Dec 24, 2026 close</span>
+    </div>
+    <p class="subtitle">0 names</p>
+    <div class="tablebox">
+      <table class="bullish">
+        <thead>
+          <tr>
+            <th class="l">Rank</th>
+            <th class="l ticker-h">Ticker</th>
+            <th>Close</th>
+            <th>Wk to date %</th>
+            <th>Prev week %</th>
+            <th>Week before %</th>
+            <th>Impulse</th>
+            <th>Win %</th>
+            <th>Mean +5d</th>
+            <th>Mean +5d (ATR)</th>
+            <th class="gamma">Gamma strike</th>
+            <th>n</th>
+            <th class="cents l">My 2 Cents</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td colspan="13" class="l" style="text-align:left;color:var(--muted);padding:16px 12px;">No names passed all gates in the latest screen.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footnote">Since Dec 26, 2026 the gates also include the weekly 5 EMA proximity condition &mdash; a name is listed only if its current week&rsquo;s low has touched its weekly 5 EMA or its price sits within 1% of that EMA &mdash; and the daily EMA stack condition &mdash; its close must sit above all six daily EMAs (10, 20, 30, 50, 100 and 200); if any one sits above price, the name is skipped &mdash; so the tab can be much shorter than the pre-gate list.</p>
+  </section>
+
+  <!-- SECTION 2C -->
+  <section class="tabpanel" id="panel-bearish" role="tabpanel" aria-labelledby="s-bearish" hidden>
+    <div class="sec-head">
+      <h2 id="s-bearish">4-Bearish Momentum</h2>
+      <span class="asof">As of Thu, Dec 24, 2026 close</span>
+    </div>
+    <p class="subtitle">0 names</p>
+    <div class="tablebox">
+      <table class="bullish">
+        <thead>
+          <tr>
+            <th class="l">Rank</th>
+            <th class="l ticker-h">Ticker</th>
+            <th>Close</th>
+            <th>Wk to date %</th>
+            <th>Prev week %</th>
+            <th>Week before %</th>
+            <th>Impulse</th>
+            <th>Win %</th>
+            <th>Mean +5d</th>
+            <th>Mean +5d (ATR)</th>
+            <th class="gamma">Gamma strike</th>
+            <th>n</th>
+            <th class="cents l">My 2 Cents</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td colspan="13" class="l" style="text-align:left;color:var(--muted);padding:16px 12px;">No names passed all gates in the latest screen.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footnote">This list holds only names passing all five mirrored gates of 2-Bullish Momentum &mdash; close below the weekly 8 EMA and the monthly 8 EMA (completed periods only), weekly MACD histogram falling, the day&rsquo;s high retested the 5-day EMA from below, the weekly 5 EMA touched from below this week or price within 1% of it, and price below all six daily EMAs (10, 20, 30, 50, 100 and 200).</p>
+    <p class="footnote"><strong>Pool:</strong> All Stocks plus the RS BOTTOM 30 (the 30 weakest relative-strength names from the weekly RS scan, not the top 30 the long lists use) plus fresh X mentions, US listings only, with the SPY/QQQ index substitution.</p>
+  </section>
+
+  <!-- SECTION 3 -->
+  <section class="tabpanel" id="panel-earnings" role="tabpanel" aria-labelledby="s3" hidden>
+    <div class="sec-head">
+      <h2 id="s3">2-Earnings</h2>
+      <span class="asof">Week of Dec 28, 2026 &middot; clears Sunday</span>
+    </div>
+    <p class="subtitle">Earnings out before the open, opening &ge;1% above prior close &middot; S&amp;P 500 / Nasdaq-100 only</p>
+    <div class="tablebox">
+      <table class="earn">
+        <thead>
+          <tr>
+            <th class="l ticker-h">Ticker</th>
+            <th class="l">Earnings date</th>
+            <th>Gap %</th>
+            <th>Gap open</th>
+            <th>Prior close</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td colspan="5" class="l" style="text-align:left;color:var(--muted);padding:16px 12px;">No names yet this week &mdash; the list cleared on Sunday and no qualifying earnings gaps have accumulated.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- SECTION 4 -->
+  <section class="tabpanel" id="panel-upcoming" role="tabpanel" aria-labelledby="s4" hidden>
+    <div class="sec-head">
+      <h2 id="s4">3-Upcoming Earnings</h2>
+      <span class="asof">As of Dec 28, 2026</span>
+    </div>
+    <p class="subtitle">Candidate pool names reporting in the next 3 weeks &mdash; Dec 28, 2026 &ndash; Jan 18, 2027 &middot; 3 names</p>
+    <div class="tablebox">
+      <table class="upcoming">
+        <thead>
+          <tr>
+            <th class="l ticker-h">Ticker</th>
+            <th class="l">Earnings date</th>
+            <th class="l">Source</th>
+            <th class="l">Sector</th>
+            <th>Sector % from 30W MA</th>
+            <th>% from 30W MA</th>
+            <th>% from 30D MA</th>
+            <th>Close</th>
+            <th class="l">Last earnings</th>
+            <th>% next day</th>
+            <th>% from 30W MA @ last earnings</th>
+            <th>% from 30D MA @ last earnings</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td class="ticker l"><a href="https://www.tradingview.com/chart/?symbol=BMNR" target="_blank" rel="noopener">BMNR</a></td>
+            <td class="l">Jan 12, 2027</td>
+            <td class="l src">All Stocks</td>
+            <td class="sector l secname">XLF &middot; Financials</td>
+            <td class="num pos">+0.4%</td>
+            <td class="num neg">&minus;25.9%</td>
+            <td class="num pos">+2.0%</td>
+            <td class="num">$13.70</td>
+            <td class="l">Nov 10, 2026</td>
+            <td class="num pos">+6.4%</td>
+            <td class="num neg">&minus;10.7%</td>
+            <td class="num neg">&minus;19.7%</td>
+          </tr>
+          <tr>
+            <td class="ticker l"><a href="https://www.tradingview.com/chart/?symbol=TSM" target="_blank" rel="noopener">TSM</a></td>
+            <td class="l">Jan 14, 2027</td>
+            <td class="l src">X mention (@_HalalTrader_, @ripster47)</td>
+            <td class="sector l secname">XLK &middot; Information Technology</td>
+            <td class="num neg">&minus;6.6%</td>
+            <td class="num neg">&minus;14.7%</td>
+            <td class="num neg">&minus;1.4%</td>
+            <td class="num">$348.11</td>
+            <td class="l">Oct 15, 2026</td>
+            <td class="num neg">&minus;2.3%</td>
+            <td class="num pos">+2.7%</td>
+            <td class="num neg">&minus;5.0%</td>
+          </tr>
+          <tr>
+            <td class="ticker l"><a href="https://www.tradingview.com/chart/?symbol=UNH" target="_blank" rel="noopener">UNH</a></td>
+            <td class="l">Jan 15, 2027</td>
+            <td class="l src">All Stocks</td>
+            <td class="sector l secname">XLV &middot; Health Care</td>
+            <td class="num pos">+6.3%</td>
+            <td class="num neg">&minus;10.5%</td>
+            <td class="num neg">&minus;1.5%</td>
+            <td class="num">$350.35</td>
+            <td class="l">Oct 13, 2026</td>
+            <td class="num pos">+4.7%</td>
+            <td class="num">0.0%</td>
+            <td class="num neg">&minus;0.7%</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="footnote">Upcoming dates are Yahoo calendar estimates, not company-confirmed. % next day = the close-to-close % move on the first trading session after the last earnings date. % from 30W MA @ last earnings = where the price sat vs its 30-week average on the last earnings date.</p>
+  </section>
+
+  <footer class="page">
+    Read-only snapshot — refreshed after each day&rsquo;s runs. Positioning only, no buy/sell recommendations.
+  </footer>
+
+</div>
+<script>
+  (function () {
+    var tabs = Array.prototype.slice.call(document.querySelectorAll('.tabbar .tab'));
+    function activate(tab, moveFocus) {
+      tabs.forEach(function (t) {
+        var on = t === tab;
+        t.classList.toggle('is-active', on);
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+        var panel = document.getElementById(t.getAttribute('aria-controls'));
+        if (panel) panel.hidden = !on;
+      });
+      if (moveFocus) tab.focus();
+    }
+    tabs.forEach(function (tab, i) {
+      tab.addEventListener('click', function () { activate(tab, false); });
+      tab.addEventListener('keydown', function (e) {
+        var idx = null;
+        if (e.key === 'ArrowRight') idx = (i + 1) % tabs.length;
+        else if (e.key === 'ArrowLeft') idx = (i - 1 + tabs.length) % tabs.length;
+        else if (e.key === 'Home') idx = 0;
+        else if (e.key === 'End') idx = tabs.length - 1;
+        if (idx !== null) { e.preventDefault(); activate(tabs[idx], true); }
+      });
+    });
+  })();
+</script>
+</body>
+</html>
