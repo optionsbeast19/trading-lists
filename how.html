@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="dark" />
+<link rel="icon" href="data:," />
+<title>How the Lists Are Built</title>
+<style>
+  :root{
+    --bg:#0c0f14;
+    --panel:#12161d;
+    --panel-2:#161b24;
+    --line:#232b38;
+    --line-soft:#1b222d;
+    --text:#e8edf4;
+    --muted:#93a1b3;
+    --faint:#67758a;
+    --green:#3fb96f;
+    --green-bg:rgba(63,185,111,.12);
+    --num:"SF Mono",ui-monospace,"Cascadia Mono",Menlo,Consolas,monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html{-webkit-text-size-adjust:100%;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--sans);
+    font-size:15px;
+    line-height:1.45;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  .wrap{max-width:1020px;margin:0 auto;padding:28px 20px 40px;}
+  header.page{margin-bottom:26px;}
+  header.page h1{font-size:26px;font-weight:700;letter-spacing:-.01em;margin:0 0 6px;}
+  header.page p{margin:0;color:var(--muted);font-size:14px;max-width:62ch;}
+  section{margin-bottom:34px;}
+  .sec-head{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;margin-bottom:4px;}
+  .sec-head h2{font-size:19px;font-weight:700;margin:0;letter-spacing:-.01em;}
+  .subtitle{color:var(--muted);font-size:13.5px;margin:0 0 14px;}
+  .stepsbox{
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;
+    padding:6px 16px;
+  }
+  ol.steps{list-style:none;margin:0;padding:0;counter-reset:step;}
+  ol.steps li{
+    counter-increment:step;
+    display:flex;gap:14px;align-items:flex-start;
+    padding:11px 0;border-bottom:1px solid var(--line-soft);
+    font-size:14.5px;line-height:1.55;
+  }
+  ol.steps li:last-child{border-bottom:none;}
+  ol.steps li::before{
+    content:counter(step);
+    flex:0 0 auto;
+    width:24px;height:24px;border-radius:50%;
+    background:var(--panel-2);border:1px solid var(--line);
+    color:var(--muted);
+    font-family:var(--num);font-size:12px;font-weight:600;
+    display:flex;align-items:center;justify-content:center;
+    margin-top:1px;
+  }
+  ol.steps li p{margin:0;}
+  ol.steps li strong{color:var(--text);font-weight:600;}
+  .schedule{
+    color:var(--faint);font-size:12.5px;font-family:var(--num);margin:12px 2px 0;
+  }
+  .intro-note{
+    color:var(--muted);font-size:14px;line-height:1.55;margin:12px 2px 0;max-width:66ch;
+  }
+  .closing p{color:var(--muted);font-size:14.5px;line-height:1.6;margin:0;max-width:66ch;}
+  footer.page{
+    border-top:1px solid var(--line-soft);padding-top:16px;margin-top:6px;
+    color:var(--faint);font-size:12.5px;
+  }
+  .tabs{
+    display:flex;flex-wrap:wrap;gap:8px;
+    margin:0 0 22px;
+  }
+  .tab{
+    appearance:none;-webkit-appearance:none;
+    background:var(--panel);border:1px solid var(--line);border-radius:999px;
+    color:var(--muted);
+    font-family:var(--sans);font-size:13.5px;font-weight:600;line-height:1.2;
+    padding:9px 15px;cursor:pointer;
+  }
+  .tab:hover{color:var(--text);background:var(--panel-2);}
+  .tab.is-active{background:var(--panel-2);color:var(--text);border-color:#46536a;}
+  .tab:focus-visible{outline:2px solid var(--green);outline-offset:2px;}
+  section.tabpanel[hidden]{display:none;}
+  @media (max-width:640px){
+    .wrap{padding:20px 12px 32px;}
+    header.page h1{font-size:22px;}
+    .sec-head h2{font-size:17px;}
+    .stepsbox{padding:4px 12px;}
+    ol.steps li{gap:11px;font-size:14px;padding:10px 0;}
+    .tabs{gap:6px;margin-bottom:18px;}
+    .tab{font-size:13px;padding:8px 12px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="page">
+    <h1>How the Lists Are Built</h1>
+    <p>Six lists, one candidate pool. Every name starts in the same pool and has to earn its place through the same rules — nothing gets in on a tip alone.</p>
+  </header>
+
+  <!-- WHERE CANDIDATES COME FROM -->
+  <section aria-labelledby="s0">
+    <div class="sec-head">
+      <h2 id="s0">Where candidates come from</h2>
+    </div>
+    <p class="subtitle">Every stock on any list starts as a candidate from one of these three sources.</p>
+    <div class="stepsbox">
+      <ol class="steps">
+        <li><p><strong>The All Stocks watchlist</strong> — the owner&rsquo;s main watchlist, pulled fresh before every run (never a frozen copy).</p></li>
+        <li><p><strong>The Relative Strength top 30</strong> — every Saturday, all S&amp;P 500 + Nasdaq-100 stocks are ranked by relative strength (how much each stock is outperforming the market); the top 30 join the pool.</p></li>
+        <li><p><strong>Mentions on X</strong> — posts from 13 tracked trading accounts are scanned each weekday morning for ticker mentions. A mention only makes a stock a candidate; it still has to pass every gate below. No free passes.</p></li>
+      </ol>
+    </div>
+    <p class="intro-note">One exception: 4-Bearish Momentum draws on the 30 weakest relative-strength names (the RS bottom 30) instead of the top 30.</p>
+  </section>
+
+  <!-- LIST TABS -->
+  <div class="tabs" role="tablist" aria-label="Lists">
+    <button class="tab is-active" type="button" role="tab" id="tab-s1" data-target="panel-s1" aria-controls="panel-s1" aria-selected="true">0-Buy Stocks</button>
+    <button class="tab" type="button" role="tab" id="tab-s2" data-target="panel-s2" aria-controls="panel-s2" aria-selected="false" tabindex="-1">1-Weekly Momentum</button>
+    <button class="tab" type="button" role="tab" id="tab-s2b" data-target="panel-s2b" aria-controls="panel-s2b" aria-selected="false" tabindex="-1">2-Bullish Momentum</button>
+    <button class="tab" type="button" role="tab" id="tab-s2c" data-target="panel-s2c" aria-controls="panel-s2c" aria-selected="false" tabindex="-1">4-Bearish Momentum</button>
+    <button class="tab" type="button" role="tab" id="tab-s3" data-target="panel-s3" aria-controls="panel-s3" aria-selected="false" tabindex="-1">2-Earnings</button>
+    <button class="tab" type="button" role="tab" id="tab-s4" data-target="panel-s4" aria-controls="panel-s4" aria-selected="false" tabindex="-1">3-Upcoming Earnings</button>
+  </div>
+
+  <!-- 0-BUY STOCKS -->
+  <section class="tabpanel" id="panel-s1" role="tabpanel" aria-labelledby="tab-s1">
+    <div class="sec-head">
+      <h2 id="s1">0-Buy Stocks</h2>
+    </div>
+    <p class="subtitle">Stocks to buy and hold — about 4 weeks.</p>
+    <div class="stepsbox">
+      <ol class="steps">
+        <li><p>Start with the full candidate pool.</p></li>
+        <li><p><strong>Gate 1 — Trend:</strong> the weekly close must be above the 30-week moving average (the average closing price of the last 30 weeks).</p></li>
+        <li><p><strong>Gate 2 — Tide:</strong> the weekly MACD histogram must not be falling. The MACD histogram is a momentum gauge — its direction matters, not whether it is positive or negative.</p></li>
+        <li><p><strong>Rank by evidence:</strong> for each stock that passes, the same setup is replayed over ~5 years of history. Stocks are ranked by their average return 20 trading days after the setup (win rate shown alongside). Strongest first — never alphabetical.</p></li>
+        <li><p><strong>Sector tide check:</strong> the stock&rsquo;s sector must also be rising — its sector fund&rsquo;s weekly MACD histogram must be pointing up. If the sector is falling, the stock is benched and shown as &ldquo;filtered by sector tide&rdquo; until the sector turns. A good stock in a bad sector tends to lose its setup.</p></li>
+        <li><p><strong>Publish the top 20</strong> — plus any lower-ranked stock whose pullback just ended (see step 7), so an actionable setup is never hidden by the cap.</p></li>
+        <li><p><strong>Daily wave check</strong> (weekdays after the close): a 2-day Force Index — a measure of buying and selling pressure — below zero means &ldquo;Pullback live&rdquo; (still dipping, watch only). When it crosses back above zero, the dip has ended: the stock is armed, and the entry is a buy-stop (an order that only triggers if price rises to it) just above the prior day&rsquo;s high. No buy-stop trigger, no entry.</p></li>
+        <li><p><strong>Impulse color on every name:</strong> green when the weekly trend measures are both rising, blue when mixed, red when both falling.</p></li>
+      </ol>
+    </div>
+    <p class="schedule">Rebuilt Saturdays; refreshed weekdays 3:25pm ET; wave check weekdays 5:35pm ET.</p>
+  </section>
+
+  <!-- 1-WEEKLY MOMENTUM -->
+  <section class="tabpanel" id="panel-s2" role="tabpanel" aria-labelledby="tab-s2" hidden>
+    <div class="sec-head">
+      <h2 id="s2">1-Weekly Momentum</h2>
+    </div>
+    <p class="subtitle">Setups for weekly options.</p>
+    <div class="stepsbox">
+      <ol class="steps">
+        <li><p>Same candidate pool.</p></li>
+        <li><p><strong>Short-term dip:</strong> the close must be below the 4-hour 8 EMA — a pullback inside the move.</p></li>
+        <li><p><strong>Big trend intact:</strong> the close must be above the weekly 8 EMA and the monthly 8 EMA.</p></li>
+        <li><p><strong>Weekly tide rising:</strong> the weekly MACD histogram must be rising; anything it cuts is named in the report.</p></li>
+        <li><p><strong>Daily EMA stack:</strong> price must be above all of the daily 10, 20, 30, 50, 100 and 200 EMAs — if any one of them sits above price, the name is skipped.</p></li>
+        <li><p><strong>Rank by replay probability:</strong> the setup is replayed per stock and ranked by its replay probability; only the top 10 are kept, and the cuts are named.</p></li>
+      </ol>
+    </div>
+    <p class="schedule">Runs weekdays 3:30pm ET.</p>
+  </section>
+
+  <!-- 2-BULLISH MOMENTUM -->
+  <section class="tabpanel" id="panel-s2b" role="tabpanel" aria-labelledby="tab-s2b" hidden>
+    <div class="sec-head">
+      <h2 id="s2b">2-Bullish Momentum</h2>
+    </div>
+    <p class="subtitle">Bullish retests for weekly options.</p>
+    <div class="stepsbox">
+      <ol class="steps">
+        <li><p><strong>The pool:</strong> start with the same pool as the other lists — Durai&rsquo;s All Stocks watchlist, the latest RS top 30 and fresh X mentions, US listings only (SPX and the NASDAQ index are swapped for SPY and QQQ).</p></li>
+        <li><p><strong>Uptrend:</strong> today&rsquo;s close is above the weekly 8 EMA and the monthly 8 EMA (both measured on completed weeks and months only).</p></li>
+        <li><p><strong>Rising tide:</strong> the weekly MACD histogram is higher than the week before.</p></li>
+        <li><p><strong>Bullish retest:</strong> today&rsquo;s low touched or dipped below the 5-day EMA — a shallow pullback inside the uptrend. This list has NO RSI condition and no 4-hour condition.</p></li>
+        <li><p><strong>Weekly 5 EMA proximity</strong> (added Dec 26, 2026): price has touched its weekly 5 EMA this week, or sits within 1% of it.</p></li>
+        <li><p><strong>Daily EMA stack</strong> (added Dec 26, 2026): price is above every daily EMA — 10, 20, 30, 50, 100 and 200; if any one sits above price, the name is skipped.</p></li>
+        <li><p><strong>Ranking:</strong> replay the same setup over about 5 years of the stock&rsquo;s own history (enter the next open, measure the close 5 trading days later) and sort by mean return, then win rate, then number of past signals. Every name that passes is listed — there is no cap.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 4-BEARISH MOMENTUM -->
+  <section class="tabpanel" id="panel-s2c" role="tabpanel" aria-labelledby="tab-s2c" hidden>
+    <div class="sec-head">
+      <h2 id="s2c">4-Bearish Momentum</h2>
+    </div>
+    <p class="subtitle">Bearish retests for weekly options.</p>
+    <div class="stepsbox">
+      <ol class="steps">
+        <li><p><strong>The pool:</strong> start with Durai&rsquo;s All Stocks watchlist, the latest RS BOTTOM 30 — the 30 weakest relative-strength names from the weekly RS scan (this list uses the weakest names, not the top 30 the long lists use) — and fresh X mentions, US listings only (SPX and the NASDAQ index are swapped for SPY and QQQ).</p></li>
+        <li><p><strong>Downtrend:</strong> today&rsquo;s close is below the weekly 8 EMA and the monthly 8 EMA (both measured on completed weeks and months only).</p></li>
+        <li><p><strong>Falling tide:</strong> the weekly MACD histogram is lower than the week before.</p></li>
+        <li><p><strong>Bearish retest:</strong> today&rsquo;s high touched or rose above the 5-day EMA — a shallow bounce inside the downtrend. This list has NO RSI condition and no 4-hour condition.</p></li>
+        <li><p><strong>Weekly 5 EMA proximity:</strong> price has touched its weekly 5 EMA from below this week, or sits within 1% of it.</p></li>
+        <li><p><strong>Daily EMA stack:</strong> price is below every daily EMA — 10, 20, 30, 50, 100 and 200; if any one sits below price, the name is skipped.</p></li>
+        <li><p><strong>Ranking:</strong> replay the same setup over about 5 years of the stock&rsquo;s own history as a short (enter the next open, measure the close 5 trading days later) and sort by mean short return, then win rate, then number of past signals. Every name that passes is listed — there is no cap.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- 2-EARNINGS -->
+  <section class="tabpanel" id="panel-s3" role="tabpanel" aria-labelledby="tab-s3" hidden>
+    <div class="sec-head">
+      <h2 id="s3">2-Earnings</h2>
+    </div>
+    <p class="subtitle">Weekly options on earnings momentum.</p>
+    <div class="stepsbox">
+      <ol class="steps">
+        <li><p><strong>Universe:</strong> S&amp;P 500 + Nasdaq-100 stocks only.</p></li>
+        <li><p>The company must have reported earnings before that day&rsquo;s market open.</p></li>
+        <li><p>The stock must open at least 1% above the prior day&rsquo;s close — a gap up on the news.</p></li>
+        <li><p><strong>Rank by history:</strong> ranked by the win rate and average 5-day return of the same gap-up setup; only the top 10 are kept, cuts named.</p></li>
+        <li><p>The list builds through the week and clears every Sunday, ready for the new week.</p></li>
+      </ol>
+    </div>
+    <p class="schedule">Runs weekdays about 4:55pm ET.</p>
+  </section>
+
+  <!-- 3-UPCOMING EARNINGS -->
+  <section class="tabpanel" id="panel-s4" role="tabpanel" aria-labelledby="tab-s4" hidden>
+    <div class="sec-head">
+      <h2 id="s4">3-Upcoming Earnings</h2>
+    </div>
+    <p class="subtitle">Know what&rsquo;s reporting before it reports.</p>
+    <div class="stepsbox">
+      <ol class="steps">
+        <li><p>Start with the same overall candidate pool (All Stocks watchlist + Relative Strength top 30 + X-mention candidates).</p></li>
+        <li><p>Check each stock&rsquo;s next earnings date.</p></li>
+        <li><p><strong>Flag what&rsquo;s coming:</strong> every stock reporting within the next 3 weeks is flagged — no gates, no cap, no ranking. If it&rsquo;s in the pool and it&rsquo;s reporting, it&rsquo;s on the list.</p></li>
+        <li><p><strong>What each name shows:</strong> its earnings date and how far its price sits from its 30-week moving average (in %, above or below) — and the same distance from its 30-day moving average — plus both distances as they stood at its last earnings date, so you can see at a glance whether it runs into earnings extended or beaten down.</p></li>
+        <li><p>Sorted by earnings date, soonest first.</p></li>
+      </ol>
+    </div>
+    <p class="schedule">Refreshes weekdays 3:20pm ET and Saturdays 1:30pm ET.</p>
+  </section>
+
+  <!-- THE PHILOSOPHY -->
+  <section class="closing" aria-labelledby="s5">
+    <div class="sec-head">
+      <h2 id="s5">The philosophy</h2>
+    </div>
+    <p>The goal is not to catch every move — only moves worth the time and money. Every list is ranked strongest first, every cut is named, and a missed move is acceptable; a noisy list is not.</p>
+    <p style="margin-top:10px;">4-Bearish Momentum is a watchlist only — no automated trading is wired to it.</p>
+  </section>
+
+  <footer class="page">
+    Companion to the Trading Lists page. Read-only — refreshed when the rules change.
+  </footer>
+
+</div>
+<script>
+(function(){
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('.tab'));
+  function activate(tab, focus){
+    tabs.forEach(function(t){
+      var active = (t === tab);
+      t.classList.toggle('is-active', active);
+      t.setAttribute('aria-selected', active ? 'true' : 'false');
+      t.tabIndex = active ? 0 : -1;
+      var panel = document.getElementById(t.getAttribute('data-target'));
+      if(panel){ panel.hidden = !active; }
+    });
+    if(focus){ tab.focus(); }
+  }
+  tabs.forEach(function(tab, i){
+    tab.addEventListener('click', function(){ activate(tab, false); });
+    tab.addEventListener('keydown', function(e){
+      var idx = null;
+      if(e.key === 'ArrowRight'){ idx = (i + 1) % tabs.length; }
+      else if(e.key === 'ArrowLeft'){ idx = (i - 1 + tabs.length) % tabs.length; }
+      else if(e.key === 'Home'){ idx = 0; }
+      else if(e.key === 'End'){ idx = tabs.length - 1; }
+      if(idx !== null){ e.preventDefault(); activate(tabs[idx], true); }
+    });
+  });
+})();
+</script>
+</body>
+</html>
