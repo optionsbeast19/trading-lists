@@ -37,12 +37,21 @@
     line-height:1.45;
     padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
   }
+  .moved-banner{
+    background:var(--green);color:#0c0f14;
+    padding:12px 20px;text-align:center;
+    font-size:14.5px;font-weight:600;line-height:1.4;
+  }
+  .moved-banner a{color:#0c0f14;text-decoration:underline;text-underline-offset:2px;word-break:break-all;}
+  .moved-banner a:hover{text-decoration-thickness:2px;}
+  .moved-banner a:focus-visible{outline:2px solid #0c0f14;outline-offset:2px;}
   .wrap{max-width:1020px;margin:0 auto;padding:28px 20px 40px;}
   header.page{margin-bottom:26px;}
   header.page h1{font-size:26px;font-weight:700;letter-spacing:-.01em;margin:0 0 6px;}
   header.page p{margin:0;color:var(--muted);font-size:14px;max-width:62ch;}
   header.page p.howlink{margin-top:10px;font-size:13.5px;}
   header.page p.howlink a{color:var(--green);text-decoration:none;}
+  header.page p.refreshed{color:var(--faint);font-size:12.5px;font-family:var(--num);margin-top:10px;}
   header.page p.howlink a:hover{text-decoration:underline;}
   .tabbar{
     position:sticky;top:0;z-index:20;
@@ -365,12 +374,14 @@
 </style>
 </head>
 <body>
+
 <div class="wrap">
 
   <header class="page">
     <h1>Trading Lists</h1>
     <p>The six published lists — 0-Buy Stocks, 1-Weekly Momentum, 2-Bullish Momentum, 4-Bearish Momentum, 2-Earnings and 3-Upcoming Earnings — as a read-only snapshot. Refreshed by re-publishing after each day&rsquo;s runs.</p>
     <p class="howlink"><a href="how.html">How these lists are built &rarr;</a></p>
+    <p class="refreshed">Refreshed as of Dec 28, 2026, 7:51 AM EST</p>
   </header>
 
   <div class="spx-week" aria-label="SPX this week">
