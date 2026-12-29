@@ -189,6 +189,7 @@
     table.buy td:nth-child(8){grid-row:3;grid-column:1/3;}
     table.buy td:nth-child(9){grid-row:3;grid-column:3/5;text-align:right;}
     table.buy td.dash{display:none;}
+    table.buy td.ticker .xmention{display:block;margin-left:0;white-space:normal;line-height:1.3;}
     table.buy td::before{
       font-family:var(--sans);font-size:9.5px;font-weight:600;color:var(--faint);
       text-transform:uppercase;letter-spacing:.05em;margin-right:5px;
@@ -380,7 +381,7 @@
     <h1>Trading Lists</h1>
     <p>The six published lists — 0-Buy Stocks, 1-Weekly Momentum, 2-Bullish Momentum, 4-Bearish Momentum, 2-Earnings and 3-Upcoming Earnings — as a read-only snapshot. Refreshed by re-publishing after each day&rsquo;s runs.</p>
     <p class="howlink"><a href="how.html">How these lists are built &rarr;</a></p>
-    <p class="refreshed">Refreshed as of December 28, 2026 5:50 PM EST</p>
+    <p class="refreshed">Refreshed as of December 28, 2026 10:55 PM EST</p>
   </header>
 
   <div class="spx-week" aria-label="SPX this week">
@@ -438,7 +439,7 @@
         </tbody>
       </table>
     </div>
-    <p class="footnote">Breadth computed over 95 individual stocks &mdash; live All Stocks watchlist plus RS top 30, deduplicated, index/ETF symbols excluded.</p>
+    <p class="footnote">Breadth computed over 94 individual stocks &mdash; live All Stocks watchlist plus RS top 30, deduplicated, index/ETF symbols excluded.</p>
   </div>
 
   <nav class="tabbar" role="tablist" aria-label="Trading lists">
@@ -456,7 +457,7 @@
       <h2 id="s1">0-Buy Stocks</h2>
       <span class="asof">As of December 28, 2026 close</span>
     </div>
-    <p class="subtitle">Top 20 by probability, Variant A sector-tide filtered &middot; 20 names</p>
+    <p class="subtitle">Top 20 by probability, Variant A sector-tide filtered, plus retained Dip-ended overflow &middot; 26 names</p>
 
     <div class="tablebox">
       <table class="buy">
@@ -478,6 +479,74 @@
           </tr>
         </thead>
         <tbody>
+          <tr class="group g-dip"><td colspan="9">Dip ended<span class="count">6 names &middot; overflow, retained from last week</span></td></tr>
+          <tr>
+            <td class="rank l">#32</td>
+            <td class="ticker l"><a href="https://www.tradingview.com/chart/?symbol=SNOW" target="_blank" rel="noopener">SNOW</a><span class="xmention">Dip ended Dec 26 (overflow)</span></td>
+            <td class="sector l">XLK</td>
+            <td class="num pos">+1.1%</td>
+            <td class="impulse-cell"><span class="dot" role="img" aria-label="Green impulse"></span></td>
+            <td class="num">60%</td>
+            <td class="num pos">+1.38%</td>
+            <td class="dash">&mdash;</td>
+            <td class="dash">&mdash;</td>
+          </tr>
+          <tr>
+            <td class="rank l">#37</td>
+            <td class="ticker l"><a href="https://www.tradingview.com/chart/?symbol=CPAY" target="_blank" rel="noopener">CPAY</a><span class="xmention">Dip ended Dec 23 (overflow)</span></td>
+            <td class="sector l">XLF</td>
+            <td class="num pos">+16.6%</td>
+            <td class="impulse-cell"><span class="dot" role="img" aria-label="Green impulse"></span></td>
+            <td class="num">56%</td>
+            <td class="num pos">+1.05%</td>
+            <td class="dash">&mdash;</td>
+            <td class="dash">&mdash;</td>
+          </tr>
+          <tr>
+            <td class="rank l">#39</td>
+            <td class="ticker l"><a href="https://www.tradingview.com/chart/?symbol=PUBM" target="_blank" rel="noopener">PUBM</a><span class="xmention">Dip ended Dec 25 (overflow)</span></td>
+            <td class="sector l">XLC</td>
+            <td class="num pos">+47.1%</td>
+            <td class="impulse-cell"><span class="dot" role="img" aria-label="Green impulse"></span></td>
+            <td class="num">51%</td>
+            <td class="num pos">+0.90%</td>
+            <td class="num">$24.38</td>
+            <td class="num">$24.99</td>
+          </tr>
+          <tr>
+            <td class="rank l">#40</td>
+            <td class="ticker l"><a href="https://www.tradingview.com/chart/?symbol=U" target="_blank" rel="noopener">U</a><span class="xmention">Dip ended Dec 26 (overflow)</span></td>
+            <td class="sector l">XLK</td>
+            <td class="num pos">+31.0%</td>
+            <td class="impulse-cell"><span class="dot" role="img" aria-label="Green impulse"></span></td>
+            <td class="num">44%</td>
+            <td class="num pos">+0.90%</td>
+            <td class="dash">&mdash;</td>
+            <td class="dash">&mdash;</td>
+          </tr>
+          <tr>
+            <td class="rank l">#52</td>
+            <td class="ticker l"><a href="https://www.tradingview.com/chart/?symbol=XLRE" target="_blank" rel="noopener">XLRE</a><span class="xmention">Dip ended Dec 23 (overflow)</span></td>
+            <td class="sector l">XLRE</td>
+            <td class="num pos">+2.8%</td>
+            <td class="impulse-cell"><span class="dot" role="img" aria-label="Green impulse"></span></td>
+            <td class="num">43%</td>
+            <td class="num neg">&minus;0.42%</td>
+            <td class="dash">&mdash;</td>
+            <td class="dash">&mdash;</td>
+          </tr>
+          <tr>
+            <td class="rank l">#62</td>
+            <td class="ticker l"><a href="https://www.tradingview.com/chart/?symbol=NAVN" target="_blank" rel="noopener">NAVN</a><span class="xmention">Dip ended Dec 26 (overflow)</span></td>
+            <td class="sector l">XLK</td>
+            <td class="num pos">+26.7%</td>
+            <td class="impulse-cell"><span class="dot" role="img" aria-label="Green impulse"></span></td>
+            <td class="num dash">&mdash;</td>
+            <td class="num dash">&mdash;</td>
+            <td class="num">$31.87</td>
+            <td class="num">$32.78</td>
+          </tr>
+
           <tr class="group g-pull"><td colspan="9">Pullback live<span class="count">10 names &middot; watch only</span></td></tr>
           <tr>
             <td class="rank l">#2</td>
@@ -664,7 +733,7 @@
         </tbody>
       </table>
     </div>
-    <p class="footnote"><strong>Filtered by sector tide (Variant A):</strong> LQDA (rank 6, XLV) and GH (rank 16, XLV) were filtered out of the top 20 by a falling sector tide. No Dip-ended overflow names were filtered. Rising sectors: XLK, XLF, XLY, XLE, XLI, XLU, XLRE, XLC.</p>
+    <p class="footnote"><strong>Filtered by sector tide (Variant A):</strong> LQDA (rank 6, XLV) and GH (rank 16, XLV) were filtered out of the top 20 by a falling sector tide. Rising sectors: XLK, XLF, XLY, XLE, XLI, XLU, XLRE, XLC.</p>
   </section>
 
   <!-- SECTION 2 -->
